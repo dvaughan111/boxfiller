@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSN & DOB Widget</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: transparent;
+    padding: 12px;
+    min-height: 120px;
+  }
+
+  .widget-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    letter-spacing: 0.02em;
+  }
+
+  .segment-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .seg-group {
+    display: flex;
+    gap: 2px;
+  }
+
+  input[type="text"] {
+    width: 28px;
+    height: 34px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+    border: 1.5px solid #b0b8c4;
+    border-radius: 4px;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    caret-color: transparent;
+  }
+
+  input[type="text"]:focus {
+    border-color: #2d7dd2;
+    box-shadow: 0 0 0 2px rgba(45,125,210,0.15);
+  }
+
+  input[type="text"].filled {
+    border-color: #4caf50;
+    background: #f6fff6;
+  }
+
+  input[type="text"].error {
+    border-color: #e53e3e;
+    background: #fff5f5;
+  }
+
+  .sep {
+    font-size: 18px;
+    font-weight: 700;
+    color: #666;
+    line-height: 34px;
+    padding: 0 1px;
+    user-select: none;
+  }
+
+  .status {
+    font-size: 11px;
+    color: #888;
+    min-height: 14px;
+  }
+
+  .status.ok { color: #4caf50; }
+  .status.err { color: #e53e3e; }
+</style>
+</head>
+<body>
+
+<div class="widget-wrap">
+
+  <!-- SSN -->
+  <div class="field-group">
+    <label>Social Security Number</label>
+    <div class="segment-row">
+      <div class="seg-group" id="ssn-g1">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="0" inputmode="numeric" autocomplete="off">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="1" inputmode="numeric" autocomplete="off">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="2" inputmode="numeric" autocomplete="off">
+      </div>
+      <span class="sep">-</span>
+      <div class="seg-group" id="ssn-g2">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="3" inputmode="numeric" autocomplete="off">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="4" inputmode="numeric" autocomplete="off">
+      </div>
+      <span class="sep">-</span>
+      <div class="seg-group" id="ssn-g3">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="5" inputmode="numeric" autocomplete="off">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="6" inputmode="numeric" autocomplete="off">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="7" inputmode="numeric" autocomplete="off">
+        <input type="text" maxlength="1" data-group="ssn" data-idx="8" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+    <div class="status" id="ssn-status"></div>
+  </div>
+
+  <!-- DOB -->
+  <div class="field-group">
+    <label>Date of Birth</label>
+    <div class="segment-row">
+      <div class="seg-group" id="dob-g1">
+        <input type="text" maxlength="1" data-group="dob" data-idx="0" inputmode="numeric" autocomplete="off" placeholder="M">
+        <input type="text" maxlength="1" data-group="dob" data-idx="1" inputmode="numeric" autocomplete="off" placeholder="M">
+      </div>
+      <span class="sep">-</span>
+      <div class="seg-group" id="dob-g2">
+        <input type="text" maxlength="1" data-group="dob" data-idx="2" inputmode="numeric" autocomplete="off" placeholder="D">
+        <input type="text" maxlength="1" data-group="dob" data-idx="3" inputmode="numeric" autocomplete="off" placeholder="D">
+      </div>
+      <span class="sep">-</span>
+      <div class="seg-group" id="dob-g3">
+        <input type="text" maxlength="1" data-group="dob" data-idx="4" inputmode="numeric" autocomplete="off" placeholder="Y">
+        <input type="text" maxlength="1" data-group="dob" data-idx="5" inputmode="numeric" autocomplete="off" placeholder="Y">
+        <input type="text" maxlength="1" data-group="dob" data-idx="6" inputmode="numeric" autocomplete="off" placeholder="Y">
+        <input type="text" maxlength="1" data-group="dob" data-idx="7" inputmode="numeric" autocomplete="off" placeholder="Y">
+      </div>
+    </div>
+    <div class="status" id="dob-status"></div>
+  </div>
+
+</div>
+
+<script src="https://js.jotform.com/JFCustomWidget.js"></script>
+<script>
+  const ssnInputs = [...document.querySelectorAll('[data-group="ssn"]')];
+  const dobInputs = [...document.querySelectorAll('[data-group="dob"]')];
+
+  function getValue(inputs) {
+    return inputs.map(i => i.value).join('');
+  }
+
+  function isComplete(inputs) {
+    return inputs.every(i => i.value !== '');
+  }
+
+  function updateStyles(inputs, complete) {
+    inputs.forEach(i => {
+      i.classList.remove('filled', 'error');
+      if (i.value !== '') i.classList.add(complete ? 'filled' : '');
+    });
+  }
+
+  function sendToJotForm() {
+    const ssn = getValue(ssnInputs);   // 9 digits, no dashes
+    const dob = getValue(dobInputs);   // mmddyyyy raw — formatted below
+    
+    const ssnDone = isComplete(ssnInputs);
+    const dobDone = isComplete(dobInputs);
+
+    // Format DOB as mm-dd-yyyy for PDF
+    let dobFormatted = '';
+    if (dob.length === 8) {
+      dobFormatted = dob.slice(0,2) + '-' + dob.slice(2,4) + '-' + dob.slice(4,8);
+    }
+
+    // Update status indicators
+    const ssnStatus = document.getElementById('ssn-status');
+    const dobStatus = document.getElementById('dob-status');
+
+    if (ssnDone) {
+      ssnStatus.textContent = '✓ ' + ssn.slice(0,3) + '-' + ssn.slice(3,5) + '-' + ssn.slice(5);
+      ssnStatus.className = 'status ok';
+      updateStyles(ssnInputs, true);
+    } else {
+      ssnStatus.textContent = ssn.length + ' of 9 digits';
+      ssnStatus.className = 'status';
+      updateStyles(ssnInputs, false);
+    }
+
+    if (dobDone) {
+      dobStatus.textContent = '✓ ' + dobFormatted;
+      dobStatus.className = 'status ok';
+      updateStyles(dobInputs, true);
+    } else {
+      dobStatus.textContent = dob.length + ' of 8 digits';
+      dobStatus.className = 'status';
+      updateStyles(dobInputs, false);
+    }
+
+    // Send combined value: "SSN|DOB" — split on | in PDF field mappings if needed
+    // OR send as JSON string for flexible mapping
+    if (ssnDone && dobDone) {
+      JFCustomWidget.sendData({
+        valid: true,
+        value: JSON.stringify({ ssn: ssn, dob: dobFormatted })
+      });
+    } else {
+      JFCustomWidget.sendData({
+        valid: false,
+        value: ''
+      });
+    }
+  }
+
+  function handleInput(inputs, idx, e) {
+    const val = e.target.value;
+
+    // Allow only digits
+    if (val && !/^\d$/.test(val)) {
+      e.target.value = '';
+      return;
+    }
+
+    if (val && idx < inputs.length - 1) {
+      inputs[idx + 1].focus();
+    }
+
+    sendToJotForm();
+  }
+
+  function handleKeydown(inputs, idx, e) {
+    if (e.key === 'Backspace') {
+      if (e.target.value === '' && idx > 0) {
+        inputs[idx - 1].value = '';
+        inputs[idx - 1].focus();
+        sendToJotForm();
+      }
+    }
+    // Allow paste
+    if ((e.ctrlKey || e.metaKey) && e.key === 'v') return;
+  }
+
+  function handlePaste(inputs, startIdx, e) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '');
+    let ci = startIdx;
+    for (let i = 0; i < pasted.length && ci < inputs.length; i++, ci++) {
+      inputs[ci].value = pasted[i];
+    }
+    const next = Math.min(startIdx + pasted.length, inputs.length - 1);
+    inputs[next].focus();
+    sendToJotForm();
+  }
+
+  // Attach events
+  [ssnInputs, dobInputs].forEach(inputs => {
+    inputs.forEach((input, idx) => {
+      input.addEventListener('input', e => handleInput(inputs, idx, e));
+      input.addEventListener('keydown', e => handleKeydown(inputs, idx, e));
+      input.addEventListener('paste', e => handlePaste(inputs, idx, e));
+    });
+  });
+
+  // JotForm Widget init
+  JFCustomWidget.subscribe('ready', function() {
+    const existing = JFCustomWidget.getValue();
+    if (existing) {
+      try {
+        const parsed = JSON.parse(existing);
+        if (parsed.ssn) {
+          parsed.ssn.split('').forEach((d, i) => { if (ssnInputs[i]) ssnInputs[i].value = d; });
+        }
+        if (parsed.dob) {
+          parsed.dob.replace(/-/g, '').split('').forEach((d, i) => { if (dobInputs[i]) dobInputs[i].value = d; });
+        }
+        sendToJotForm();
+      } catch(e) {}
+    }
+  });
+</script>
+</body>
+</html>
